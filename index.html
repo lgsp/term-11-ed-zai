@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminale - Primitives, Equations Differentielles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0c0a14;
+            --bg-secondary: #130f1f;
+            --bg-card: #1a1528;
+            --bg-elevated: #221c33;
+            --text-primary: #f4f0ff;
+            --text-secondary: #a8a0c0;
+            --text-muted: #6b6280;
+            --accent-primary: #c084fc;
+            --accent-secondary: #a855f7;
+            --accent-glow: rgba(192, 132, 252, 0.3);
+            --accent-alt: #ec4899;
+            --border-color: #3d3555;
+            --danger: #f87171;
+            --success: #4ade80;
+            --warning: #fbbf24;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Source Serif 4', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 70% 50% at 5% 0%, rgba(192, 132, 252, 0.12), transparent),
+                radial-gradient(ellipse 50% 40% at 95% 100%, rgba(236, 72, 153, 0.1), transparent),
+                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active { color: var(--accent-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #0c0a14;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .code-editor {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .output-area {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            color: #d8b4fe;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .math-block {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-primary);
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab-btn:hover { color: var(--text-primary); }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qcm-option {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qcm-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(192, 132, 252, 0.1);
+        }
+
+        .qcm-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(192, 132, 252, 0.15);
+        }
+
+        .qcm-option.correct {
+            border-color: var(--success);
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        .qcm-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .timer-ring {
+            stroke: var(--accent-primary);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-ring.warning { stroke: var(--warning); }
+        .timer-ring.danger { stroke: var(--danger); }
+
+        .theorem-box {
+            background: linear-gradient(135deg, rgba(192, 132, 252, 0.1), rgba(236, 72, 153, 0.06));
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .theorem-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .example-box {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-alt);
+            margin-bottom: 10px;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open { max-height: 3000px; }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: floatUp 30s infinite;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 60px 0;
+        }
+
+        .glow-text { text-shadow: 0 0 50px var(--accent-glow); }
+        .katex { font-size: 1.1em; }
+
+        .primitive-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .primitive-table th, .primitive-table td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        .primitive-table th {
+            background: var(--bg-elevated);
+            color: var(--accent-primary);
+        }
+
+        @media (max-width: 768px) {
+            .code-editor { font-size: 12px; }
+            .math-block { padding: 12px 16px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-90 backdrop-blur-lg border-b border-gray-800" style="background: rgba(12, 10, 20, 0.92);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl">Terminale - Primitives et Equations Differentielles</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#cours" class="nav-link">Cours</a>
+                    <a href="#demonstrations" class="nav-link">Demonstrations</a>
+                    <a href="#algorithmes" class="nav-link">Algorithmes</a>
+                    <a href="#qcm" class="nav-link">QCM</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-800" aria-label="Menu mobile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#cours" class="block nav-link py-2">Cours</a>
+                <a href="#demonstrations" class="block nav-link py-2">Demonstrations</a>
+                <a href="#algorithmes" class="block nav-link py-2">Algorithmes</a>
+                <a href="#qcm" class="block nav-link py-2">QCM</a>
+                <a href="#contact" class="block nav-link py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-block mb-6 px-4 py-2 rounded-full border border-purple-500/30 bg-purple-500/10">
+                <span class="font-display text-purple-400 text-sm font-medium">Niveau Terminale - Specialite Mathematiques</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight glow-text">
+                Primitives et<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">equations differentielles</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-400 mb-4 max-w-3xl mx-auto">
+                Notion de primitive et resolution des equations $y' = ay$ et $y' = ay + b$.
+            </p>
+            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe246annexe1158907pdf-84159.pdf" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors font-display">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Programme officiel (page 14)
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Contenus et Capacites -->
+        <section id="cours" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contenus et Capacites attendues</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-12">
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-purple-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Contenus
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">-></span><span>Notion de primitive</span></li>
+                                <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">-></span><span>Primitives des fonctions usuelles</span></li>
+                                <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">-></span><span>Equation differentielle $y' = ay$</span></li>
+                                <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">-></span><span>Equation differentielle $y' = ay + b$</span></li>
+                                <li class="flex items-start gap-3"><span class="text-purple-500 mt-1">-></span><span>Resolution avec condition initiale</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-pink-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                                Capacites attendues
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-pink-500 mt-1">-></span><span>Determiner des primitives simples</span></li>
+                                <li class="flex items-start gap-3"><span class="text-pink-500 mt-1">-></span><span>Resoudre $y' = ay$ avec condition initiale</span></li>
+                                <li class="flex items-start gap-3"><span class="text-pink-500 mt-1">-></span><span>Resoudre $y' = ay + b$</span></li>
+                                <li class="flex items-start gap-3"><span class="text-pink-500 mt-1">-></span><span>Interpreter une solution</span></li>
+                                <li class="flex items-start gap-3"><span class="text-pink-500 mt-1">-></span><span>Utiliser les primitives de $e^x$, $\ln x$, $x^n$</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rappels de cours -->
+                <div class="reveal">
+                    <h2 class="font-display text-3xl font-bold mb-8 text-center">Rappels de cours</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mb-8 border-b border-gray-700">
+                        <button class="tab-btn active" data-tab="primitives">Primitives</button>
+                        <button class="tab-btn" data-tab="primitives-usuelles">Primitives usuelles</button>
+                        <button class="tab-btn" data-tab="eq-simple">Equation $y' = ay$</button>
+                        <button class="tab-btn" data-tab="eq-complete">Equation $y' = ay + b$</button>
+                        <button class="tab-btn" data-tab="methodes">Methodes</button>
+                    </div>
+
+                    <!-- Tab: Primitives -->
+                    <div id="tab-primitives" class="tab-content active">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-purple-400">Notion de primitive</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Definition</div>
+                                <p>Soit $f$ une fonction definie sur un intervalle $I$. On appelle <strong>primitive</strong> de $f$ sur $I$ toute fonction $F$, derivable sur $I$, telle que :</p>
+                                <div class="math-block">
+                                    $$F'(x) = f(x) \quad \text{pour tout } x \in I$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Proprietes</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>Si $F$ est une primitive de $f$ sur $I$, alors toutes les primitives de $f$ sont les fonctions $F + C$ ou $C \in \mathbb{R}$.</li>
+                                    <li>Si $F$ et $G$ sont deux primitives de $f$ sur $I$, alors $F - G$ est constante sur $I$.</li>
+                                    <li>Toute fonction continue sur un intervalle $I$ admet des primitives sur $I$.</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Primitive verifiant une condition</div>
+                                <p>Si $f$ admet des primitives sur $I$, et si $x_0 \in I$ et $y_0 \in \mathbb{R}$ sont donnes, il existe une <strong>unique</strong> primitive $F$ de $f$ telle que $F(x_0) = y_0$.</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Soit $f(x) = 2x$. Les primitives de $f$ sont les fonctions $F(x) = x^2 + C$ ou $C \in \mathbb{R}$.</p>
+                                <p class="mt-2">La primitive verifiant $F(1) = 3$ est unique : $F(1) = 1 + C = 3$ donc $C = 2$, et $F(x) = x^2 + 2$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Primitives usuelles -->
+                    <div id="tab-primitives-usuelles" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-purple-400">Primitives des fonctions usuelles</h3>
+                            
+                            <div class="overflow-x-auto">
+                                <table class="primitive-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fonction $f$</th>
+                                            <th>Primitives $F$ (sur l'intervalle)</th>
+                                            <th>Intervalle</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>$x^n$ $(n \neq -1)$</td>
+                                            <td>$\frac{x^{n+1}}{n+1} + C$</td>
+                                            <td>$\mathbb{R}$ si $n \geq 0$, $\mathbb{R}^*$ si $n \leq -2$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$\frac{1}{x}$</td>
+                                            <td>$\ln|x| + C$</td>
+                                            <td>$]0, +\infty[$ ou $]-\infty, 0[$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$\frac{1}{\sqrt{x}}$</td>
+                                            <td>$2\sqrt{x} + C$</td>
+                                            <td>$]0, +\infty[$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$e^x$</td>
+                                            <td>$e^x + C$</td>
+                                            <td>$\mathbb{R}$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$e^{ax}$</td>
+                                            <td>$\frac{1}{a}e^{ax} + C$</td>
+                                            <td>$\mathbb{R}$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$\frac{1}{x^n}$ $(n \geq 2)$</td>
+                                            <td>$-\frac{1}{(n-1)x^{n-1}} + C$</td>
+                                            <td>$]0, +\infty[$ ou $]-\infty, 0[$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$\sin x$</td>
+                                            <td>$-\cos x + C$</td>
+                                            <td>$\mathbb{R}$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$\cos x$</td>
+                                            <td>$\sin x + C$</td>
+                                            <td>$\mathbb{R}$</td>
+                                        </tr>
+                                        <tr>
+                                            <td>$\frac{1}{1+x^2}$</td>
+                                            <td>$\arctan x + C$</td>
+                                            <td>$\mathbb{R}$</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="theorem-box mt-6">
+                                <div class="theorem-title">Linearite</div>
+                                <p>Si $F$ est primitive de $f$ et $G$ primitive de $g$ sur $I$, alors pour tous reels $\alpha, \beta$ :</p>
+                                <div class="math-block">
+                                    $$(\alpha F + \beta G)' = \alpha f + \beta g$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Equation simple -->
+                    <div id="tab-eq-simple" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-purple-400">Equation differentielle $y' = ay$</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Equation homogene</div>
+                                <p>Soit $a \in \mathbb{R}$. Les solutions de l'equation differentielle $y' = ay$ sont les fonctions :</p>
+                                <div class="math-block">
+                                    $$y(x) = Ce^{ax} \quad \text{ou } C \in \mathbb{R}$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Probleme de Cauchy</div>
+                                <p>Etant donnes $x_0, y_0 \in \mathbb{R}$, il existe une <strong>unique</strong> solution verifiant $y(x_0) = y_0$.</p>
+                                <div class="math-block">
+                                    $$y(x_0) = Ce^{ax_0} = y_0 \implies C = y_0 e^{-ax_0}$$                                     $$y(x) = y_0 e^{a(x-x_0)}$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Resoudre $y' = 2y$ avec $y(0) = 3$.</p>
+                                <p class="mt-2">Solutions generales : $y(x) = Ce^{2x}$.</p>
+                                <p class="mt-2">$y(0) = C = 3$.</p>
+                                <p class="mt-2">Solution unique : $y(x) = 3e^{2x}$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Proprietes des solutions</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>Si $a > 0$ : $\lim_{x \to +\infty} y(x) = +\infty$ si $C > 0$, $-\infty$ si $C < 0$, $0$ si $C = 0$</li>
+                                    <li>Si $a < 0$ : $\lim_{x \to +\infty} y(x) = 0$ (solution tend vers 0)</li>
+                                    <li>Si $a = 0$ : $y(x) = C$ (fonction constante)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Equation complete -->
+                    <div id="tab-eq-complete" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-purple-400">Equation differentielle $y' = ay + b$</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Solution generale</div>
+                                <p>Soit $a \in \mathbb{R}^*$ et $b \in \mathbb{R}$. Les solutions de l'equation $y' = ay + b$ sont :</p>
+                                <div class="math-block">
+                                    $$y(x) = Ce^{ax} - \frac{b}{a} \quad \text{ou } C \in \mathbb{R}$$                                 </div>
+                                <p class="mt-3">La solution particuliere constante $y_p = -\frac{b}{a}$ est appelee <strong>solution equilibre</strong> ou <strong>solution particuliere</strong>.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Methode de resolution</div>
+                                <ol class="list-decimal list-inside space-y-2 mt-3">
+                                    <li>Chercher une solution particuliere constante : $y_p = -\frac{b}{a}$</li>
+                                    <li>Resoudre l'equation homogene associee : $y_H(x) = Ce^{ax}$</li>
+                                    <li>Solution generale : $y = y_H + y_p$</li>
+                                    <li>Determiner $C$ avec la condition initiale si donnee</li>
+                                </ol>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Resoudre $y' = 2y + 4$ avec $y(0) = 1$.</p>
+                                <p class="mt-2"><strong>1.</strong> Solution particuliere : $y_p = -\frac{4}{2} = -2$.</p>
+                                <p class="mt-2"><strong>2.</strong> Solution homogene : $y_H(x) = Ce^{2x}$.</p>
+                                <p class="mt-2"><strong>3.</strong> Solution generale : $y(x) = Ce^{2x} - 2$.</p>
+                                <p class="mt-2"><strong>4.</strong> $y(0) = C - 2 = 1$ donc $C = 3$.</p>
+                                <p class="mt-2">Solution unique : $y(x) = 3e^{2x} - 2$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Methodes -->
+                    <div id="tab-methodes" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-purple-400">Methodes et applications</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Primitive de $f(ax+b)$</div>
+                                <p>Si $F$ est une primitive de $f$, alors une primitive de $x \mapsto f(ax+b)$ est :</p>
+                                <div class="math-block">
+                                    $$\int f(ax+b) \, dx = \frac{1}{a}F(ax+b) + C$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemples</div>
+                                <ul class="space-y-2">
+                                    <li>$\int e^{2x+1} dx = \frac{1}{2}e^{2x+1} + C$</li>
+                                    <li>$\int \frac{1}{3x-2} dx = \frac{1}{3}\ln|3x-2| + C$</li>
+                                    <li>$\int (2x+3)^4 dx = \frac{1}{10}(2x+3)^5 + C$</li>
+                                    <li>$\int \cos(3x-\pi) dx = \frac{1}{3}\sin(3x-\pi) + C$</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Application : croissance exponentielle</div>
+                                <p>Si une grandeur $y$ verifie $y' = ay$ avec $a > 0$, alors $y(t) = y_0 e^{at}$ ou $y_0 = y(0)$.</p>
+                                <ul class="mt-2 space-y-1">
+                                    <li>Doublement en temps $T = \frac{\ln 2}{a}$</li>
+                                    <li>Croissance tres rapide (exponentielle)</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Application : decroissance radioactive</div>
+                                <p>La masse $m$ d'un element radioactif verifie $m' = -\lambda m$ ou $\lambda > 0$.</p>
+                                <p class="mt-2">$m(t) = m_0 e^{-\lambda t}$</p>
+                                <p class="mt-2">Demi-vie : $t_{1/2} = \frac{\ln 2}{\lambda}$</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Demonstrations -->
+        <section id="demonstrations" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Demonstrations</h2>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-purple-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Solutions de $y' = ay$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p><strong>Existence :</strong> Pour tout $C \in \mathbb{R}$, posons $y(x) = Ce^{ax}$. Alors $y'(x) = aCe^{ax} = ay(x)$. Donc $y$ est solution.</p>
+                                    <p class="mt-3"><strong>Unicite (avec condition initiale) :</strong> Soit $y$ une solution. Posons $z(x) = y(x)e^{-ax}$.</p>
+                                    <div class="math-block">
+                                        $$z'(x) = y'(x)e^{-ax} - ay(x)e^{-ax} = (y' - ay)e^{-ax} = 0$$                                     </div>
+                                    <p class="mt-3">Donc $z$ est constante, et $z(x) = z(x_0) = y(x_0)e^{-ax_0}$.</p>
+                                    <div class="math-block">
+                                        $$y(x) = z(x)e^{ax} = y(x_0)e^{-ax_0}e^{ax} = y_0 e^{a(x-x_0)}$$                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-purple-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Solutions de $y' = ay + b$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p><strong>Changement de fonction :</strong> On pose $z(x) = y(x) + \frac{b}{a}$.</p>
+                                    <div class="math-block">
+                                        $$z'(x) = y'(x) = ay(x) + b = a\left(z(x) - \frac{b}{a}\right) + b = az(x)$$                                     </div>
+                                    <p class="mt-3">Donc $z' = az$, d'ou $z(x) = Ce^{ax}$.</p>
+                                    <div class="math-block">
+                                        $$y(x) = z(x) - \frac{b}{a} = Ce^{ax} - \frac{b}{a}$$                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-purple-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Primitive de $\frac{1}{x}$ sur $]0, +\infty[$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>La fonction $\ln x$ est definie sur $]0, +\infty[$ et $(\ln x)' = \frac{1}{x}$ par definition (derivee de la reciproque de exp).</p>
+                                    <p class="mt-3">Si $G$ est une autre primitive de $\frac{1}{x}$, alors $(G - \ln)' = 0$, donc $G(x) = \ln x + C$.</p>
+                                    <p class="mt-3">Sur $]-\infty, 0[$, on definit $\ln|x| = \ln(-x)$ et $(\ln|x|)' = \frac{-1}{-x} = \frac{1}{x}$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Algorithmes -->
+        <section id="algorithmes" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Algorithmes</h2>
+                    <p class="text-center text-gray-400 mb-8">Code Python executable, modifiable et telechargeable</p>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-sm text-gray-400">Statut Python :</span>
+                        <span id="py-status" class="px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400">Chargement...</span>
+                    </div>
+
+                    <!-- Algorithme 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-purple-400">1. Verification de primitives</h3>
+                        <p class="text-gray-400 mb-4">Verifier qu'une fonction est bien une primitive.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code1" class="code-editor w-full p-4" rows="20">import math
+
+def verifier_primitive(f, F, x_test):
+    """
+    Verifie que F est une primitive de f en calculant F'(x) - f(x)
+    """
+    h = 1e-8
+    F_prime = (F(x_test + h) - F(x_test - h)) / (2 * h)
+    f_val = f(x_test)
+    ecart = abs(F_prime - f_val)
+    return F_prime, f_val, ecart
+
+# Tests
+print("=" * 50)
+print("VERIFICATION DE PRIMITIVES")
+print("=" * 50)
+
+tests = [
+    ("f(x) = x^2, F(x) = x^3/3", lambda x: x**2, lambda x: x**3/3, 2.0),
+    ("f(x) = e^x, F(x) = e^x", lambda x: math.exp(x), lambda x: math.exp(x), 1.0),
+    ("f(x) = 1/x, F(x) = ln(x)", lambda x: 1/x, lambda x: math.log(x), 2.0),
+    ("f(x) = cos(x), F(x) = sin(x)", lambda x: math.cos(x), lambda x: math.sin(x), 0.5),
+    ("f(x) = 2x+1, F(x) = x^2+x", lambda x: 2*x+1, lambda x: x**2 + x, 3.0),
+]
+
+print(f"\n{'Fonction':<25} | {'F\\'(x)':<12} | {'f(x)':<12} | Ecart")
+print("-" * 65)
+
+for nom, f, F, x in tests:
+    F_prime, f_val, ecart = verifier_primitive(f, F, x)
+    print(f"{nom:<25} | {F_prime:<12.6f} | {f_val:<12.6f} | {ecart:.2e}")
+
+print("\nSi l'ecart est proche de 0, F est bien une primitive de f.")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code1', 'output1')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code1', 'verification_primitives.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code1')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output1" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 2 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-purple-400">2. Resolution de $y' = ay$</h3>
+                        <p class="text-gray-400 mb-4">Resoudre avec condition initiale.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code2" class="code-editor w-full p-4" rows="24">import math
+
+def resoudre_y_egale_ay(a, x0, y0):
+    """
+    Resout y' = ay avec y(x0) = y0
+    Solution : y(x) = y0 * exp(a*(x - x0))
+    """
+    return lambda x: y0 * math.exp(a * (x - x0))
+
+def afficher_solution(a, x0, y0):
+    print(f"Resolution de y' = {a}y")
+    print(f"Condition initiale : y({x0}) = {y0}")
+    print("-" * 40)
+    
+    solution = resoudre_y_egale_ay(a, x0, y0)
+    print(f"Solution : y(x) = {y0} * exp({a}(x - {x0}))")
+    print()
+    
+    # Valeurs particulieres
+    print("Valeurs :")
+    for x in [0, 1, 2, 5, 10]:
+        if a < 0:
+            print(f"  y({x}) = {solution(x):.6f}")
+        else:
+            print(f"  y({x}) = {solution(x):.6f}")
+    
+    # Limites
+    print(f"\nLimites :")
+    if a > 0:
+        print(f"  lim y(x) = +inf (si y0 > 0)")
+        print(f"  lim y(x) = -inf (si y0 < 0)")
+    elif a < 0:
+        print(f"  lim y(x) = 0 (décroissance exponentielle)")
+    else:
+        print(f"  y(x) = {y0} (constante)")
+
+# Exemples
+print("=" * 50)
+print("EQUATION y' = ay")
+print("=" * 50)
+
+print("\n--- Cas a > 0 ---")
+afficher_solution(2, 0, 1)
+
+print("\n" + "=" * 50)
+print("\n--- Cas a < 0 ---")
+afficher_solution(-0.5, 0, 100)
+
+print("\n" + "=" * 50)
+print("\n--- Cas a = 0 ---")
+afficher_solution(0, 0, 5)</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code2', 'output2')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code2', 'eq_diff_simple.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code2')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output2" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 3 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-purple-400">3. Resolution de $y' = ay + b$</h3>
+                        <p class="text-gray-400 mb-4">Methode complete avec solution equilibre.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code3" class="code-editor w-full p-4" rows="26">import math
+
+def resoudre_y_egale_ay_plus_b(a, b, x0, y0):
+    """
+    Resout y' = ay + b avec y(x0) = y0
+    Solution generale : y = Ce^(ax) - b/a
+    """
+    # Solution particuliere
+    y_part = -b/a
+    
+    # Determination de C
+    # y(x0) = C*exp(a*x0) + y_part = y0
+    C = (y0 - y_part) * math.exp(-a * x0)
+    
+    # Solution
+    return lambda x: C * math.exp(a * x) + y_part, C, y_part
+
+def afficher_solution_complete(a, b, x0, y0):
+    print(f"Resolution de y' = {a}y + {b}")
+    print(f"Condition : y({x0}) = {y0}")
+    print("-" * 50)
+    
+    solution, C, y_part = resoudre_y_egale_ay_plus_b(a, b, x0, y0)
+    
+    print(f"Solution particuliere : y_p = -b/a = {y_part:.4f}")
+    print(f"Constante C = {C:.4f}")
+    print(f"Solution : y(x) = {C:.4f}*exp({a}x) + ({y_part:.4f})")
+    print()
+    
+    # Limites
+    print("Comportement asymptotique :")
+    if a > 0:
+        print(f"  lim y = +/-inf selon signe de C")
+    else:
+        print(f"  lim y = {y_part:.4f} (solution equilibre)")
+
+# Exemples
+print("=" * 50)
+print("EQUATION y' = ay + b")
+print("=" * 50)
+
+print("\n--- Exemple 1 ---")
+afficher_solution_complete(2, 4, 0, 1)
+
+print("\n" + "=" * 50)
+print("\n--- Exemple 2 : refroidissement ---")
+print("dT/dt = -k(T - Text) => T' = -kT + k*Text")
+afficher_solution_complete(-0.1, 3, 0, 80)  # T(0) = 80, T_ext = 30 -> k*30 = 3</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code3', 'output3')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code3', 'eq_diff_complete.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code3')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output3" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 4 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-purple-400">4. Methode d'Euler</h3>
+                        <p class="text-gray-400 mb-4">Approximation numerique des solutions.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code4" class="code-editor w-full p-4" rows="26">import math
+
+def euler(f, y0, x0, xf, n):
+    """
+    Methode d'Euler pour y' = f(x, y), y(x0) = y0
+    """
+    h = (xf - x0) / n
+    x_vals = [x0]
+    y_vals = [y0]
+    
+    x, y = x0, y0
+    for _ in range(n):
+        y = y + h * f(x, y)
+        x = x + h
+        x_vals.append(x)
+        y_vals.append(y)
+    
+    return x_vals, y_vals
+
+# y' = 2y, solution exacte : y = y0 * exp(2x)
+f1 = lambda x, y: 2*y
+
+print("=" * 50)
+print("METHODE D'EULER : y' = 2y, y(0) = 1")
+print("Solution exacte : y = exp(2x)")
+print("=" * 50)
+
+y0, x0, xf = 1, 0, 2
+
+for n in [5, 10, 50, 200]:
+    x_vals, y_vals = euler(f1, y0, x0, xf, n)
+    y_exact = math.exp(2*xf)
+    erreur = abs(y_vals[-1] - y_exact)
+    print(f"\nn = {n} :")
+    print(f"  Approx y(2) = {y_vals[-1]:.6f}")
+    print(f"  Exact y(2) = {y_exact:.6f}")
+    print(f"  Erreur = {erreur:.6f} ({erreur/y_exact*100:.2f}%)")
+
+# Comparaison graphique (valeurs)
+print("\n" + "=" * 50)
+print("TRAJECTOIRES")
+print("=" * 50)
+
+print(f"\n{'x':<8} | {'Euler (n=20)':<15} | {'Exact':<15} | Erreur")
+print("-" * 50)
+
+x_vals, y_vals = euler(f1, 1, 0, 1, 20)
+indices = [0, 5, 10, 15, 20]
+for i in indices:
+    x = x_vals[i]
+    y_app = y_vals[i]
+    y_ex = math.exp(2*x)
+    err = abs(y_app - y_ex)
+    print(f"{x:<8.2f} | {y_app:<15.6f} | {y_ex:<15.6f} | {err:.6f}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code4', 'output4')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code4', 'euler.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code4')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output4" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- QCM -->
+        <section id="qcm" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">QCM avec chrono</h2>
+                    <p class="text-center text-gray-400 mb-8">Testez vos connaissances sur les primitives et equations differentielles</p>
+
+                    <div class="card p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <span class="text-gray-400">Question</span>
+                                <span id="qcm-progress" class="font-display text-2xl font-bold text-purple-400">1/10</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#221c33" stroke-width="8"/>
+                                    <circle id="timer-circle" class="timer-ring" cx="50" cy="50" r="45" fill="none" stroke-width="8" 
+                                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                                </svg>
+                                <span id="timer-text" class="font-display text-2xl font-bold">60</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar mb-8">
+                            <div id="qcm-bar" class="progress-fill" style="width: 10%"></div>
+                        </div>
+
+                        <div id="qcm-question" class="mb-6">
+                            <p class="text-xl font-semibold mb-6">Chargement des questions...</p>
+                        </div>
+
+                        <div id="qcm-options" class="space-y-3 mb-6"></div>
+
+                        <div id="qcm-feedback" class="hidden mb-6 p-4 rounded-lg"></div>
+
+                        <div id="qcm-controls" class="flex flex-wrap gap-4">
+                            <button id="qcm-validate" onclick="validateAnswer()" class="btn-primary" disabled>Valider la reponse</button>
+                            <button id="qcm-next" onclick="nextQuestion()" class="btn-secondary hidden">Question suivante</button>
+                        </div>
+
+                        <div id="qcm-results" class="hidden text-center">
+                            <h3 class="font-display text-3xl font-bold mb-4">Resultats</h3>
+                            <p id="qcm-score" class="text-2xl mb-4"></p>
+                            <div id="qcm-details" class="text-left mb-6"></div>
+                            <button onclick="restartQCM()" class="btn-primary">Recommencer le QCM</button>
+                        </div>
+
+                        <div id="qcm-start" class="text-center">
+                            <p class="text-gray-400 mb-4">10 questions - 60 secondes par question</p>
+                            <button onclick="startQCM()" class="btn-primary">Commencer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Contact -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contact</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">📋 Formulaire de retour</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1e5c3a&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Formulaire">
+                                    <span class="contact-card-link">Google Forms ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Avis, erreur signalée ou question</p>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">👨‍👩‍👧 Parents — 15 min</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=9e3019&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+                                    <span class="contact-card-link">Calendly ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Présentation de l'outil & suivi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-gray-500 text-sm">Application pedagogique - Niveau Terminale - Specialite Mathematiques</p>
+            <p class="text-gray-600 text-xs mt-2">Conforme au programme officiel 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let pyodide = null;
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let selectedAnswer = null;
+        let answered = false;
+        const defaultCodes = {};
+
+        // QCM Questions
+        const qcmQuestions = [
+            {
+                question: "Une primitive de $f(x) = 3x^2$ sur $\\mathbb{R}$ est :",
+                options: ["$x^3$", "$3x^3$", "$x^3 + C$", "Toutes ces reponses"],
+                correct: 3,
+                explanation: "$x^3$ est UNE primitive. $x^3 + C$ est LA FORME GENERALE. La reponse complete inclut toutes les primitives."
+            },
+            {
+                question: "Les solutions de $y' = 3y$ sont :",
+                options: ["$y = e^{3x}$", "$y = Ce^{3x}$", "$y = Ce^{-3x}$", "$y = 3e^x$"],
+                correct: 1,
+                explanation: "L'equation $y' = ay$ a pour solutions $y = Ce^{ax}$. Ici $a = 3$, donc $y = Ce^{3x}$."
+            },
+            {
+                question: "Une primitive de $\\frac{1}{x}$ sur $]0, +\\infty[$ est :",
+                options: ["$\\ln x$", "$\\ln|x|$", "$-\\frac{1}{x^2}$", "$\\ln x + C$"],
+                correct: 3,
+                explanation: "Toutes les primitives de $1/x$ sur $]0,+\\infty[$ sont $\\ln x + C$. La question demande UNE primitive, donc $\\ln x + C$ represente toutes les primitives."
+            },
+            {
+                question: "La solution de $y' = -2y$ avec $y(0) = 5$ est :",
+                options: ["$y = 5e^{-2x}$", "$y = 5e^{2x}$", "$y = -2e^{5x}$", "$y = e^{-2x+5}$"],
+                correct: 0,
+                explanation: "Solution generale : $y = Ce^{-2x}$. Avec $y(0) = C = 5$, donc $y = 5e^{-2x}$."
+            },
+            {
+                question: "Une primitive de $e^{-3x}$ est :",
+                options: ["$-3e^{-3x}$", "$-\\frac{1}{3}e^{-3x}$", "$\\frac{1}{3}e^{-3x}$", "$e^{-3x}$"],
+                correct: 1,
+                explanation: "La derivee de $-\\frac{1}{3}e^{-3x}$ est $-\\frac{1}{3} \\times (-3)e^{-3x} = e^{-3x}$."
+            },
+            {
+                question: "Les solutions de $y' = 2y + 4$ sont :",
+                options: ["$y = Ce^{2x} - 2$", "$y = Ce^{2x} + 2$", "$y = Ce^{2x}$", "$y = -2$"],
+                correct: 0,
+                explanation: "Solution equilibre : $y_p = -b/a = -2$. Solution generale : $y = Ce^{2x} - 2$."
+            },
+            {
+                question: "Si $F$ et $G$ sont deux primitives de $f$ sur $I$, alors :",
+                options: ["$F = G$", "$F - G$ est constante", "$F + G$ est constante", "$F \\cdot G$ est constante"],
+                correct: 1,
+                explanation: "$(F-G)' = F' - G' = f - f = 0$, donc $F-G$ est constante sur $I$."
+            },
+            {
+                question: "La solution de $y' = y$ avec $y(0) = e$ est :",
+                options: ["$y = e^x$", "$y = e \\cdot e^x = e^{x+1}$", "$y = e + x$", "$y = ex$"],
+                correct: 1,
+                explanation: "$y' = y$ donc $y = Ce^x$. Avec $y(0) = C = e$, on a $y = e \\cdot e^x = e^{x+1}$."
+            },
+            {
+                question: "Une primitive de $\\cos(2x)$ est :",
+                options: ["$\\sin(2x)$", "$-\\sin(2x)$", "$\\frac{1}{2}\\sin(2x)$", "$-\\frac{1}{2}\\sin(2x)$"],
+                correct: 2,
+                explanation: "La derivee de $\\frac{1}{2}\\sin(2x)$ est $\\frac{1}{2} \\times 2\\cos(2x) = \\cos(2x)$."
+            },
+            {
+                question: "Si $y' = -0.1y$ et $y(0) = 100$, alors $\\lim_{t \\to +\\infty} y(t) = $",
+                options: ["$+\\infty$", "$-\\infty$", "$0$", "$100$"],
+                correct: 2,
+                explanation: "Solution : $y = 100e^{-0.1t}$. Quand $t \\to +\\infty$, $e^{-0.1t} \\to 0$, donc $y \\to 0$."
+            }
+        ];
+
+        // ===== PYODIDE =====
+        async function initPyodide() {
+            const statusEl = document.getElementById('py-status');
+            try {
+                statusEl.textContent = 'Chargement...';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400';
+                pyodide = await loadPyodide();
+                statusEl.textContent = 'Pret';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-purple-900/50 text-purple-400';
+            } catch (error) {
+                statusEl.textContent = 'Erreur';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-red-900/50 text-red-400';
+            }
+        }
+
+        async function runCode(inputId, outputId) {
+            if (!pyodide) {
+                document.getElementById(outputId).textContent = 'Python en cours de chargement...';
+                return;
+            }
+            const code = document.getElementById(inputId).value;
+            const outputEl = document.getElementById(outputId);
+            outputEl.textContent = 'Execution...';
+            try {
+                pyodide.runPython(`import sys; from io import StringIO; sys.stdout = StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                outputEl.textContent = stdout || 'Execution terminee.';
+            } catch (error) {
+                outputEl.textContent = 'Erreur:\n' + error.message;
+            }
+        }
+
+        function downloadCode(inputId, filename) {
+            const code = document.getElementById(inputId).value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetCode(inputId) {
+            if (defaultCodes[inputId]) {
+                document.getElementById(inputId).value = defaultCodes[inputId];
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.getElementById('tab-' + btn.dataset.tab), {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                    });
+                }
+            });
+        });
+
+        // ===== ACCORDION =====
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+            if (content.classList.contains('open') && typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(content, {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+        }
+
+        // ===== QCM =====
+        function startQCM() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('qcm-start').classList.add('hidden');
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-controls').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= qcmQuestions.length) { showResults(); return; }
+            const q = qcmQuestions[currentQuestion];
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('qcm-progress').textContent = `${currentQuestion + 1}/${qcmQuestions.length}`;
+            document.getElementById('qcm-bar').style.width = `${((currentQuestion + 1) / qcmQuestions.length) * 100}%`;
+            document.getElementById('qcm-question').innerHTML = `<p class="text-xl font-semibold mb-6">${q.question}</p>`;
+            document.getElementById('qcm-options').innerHTML = q.options.map((opt, idx) => `
+                <button class="qcm-option w-full text-left" onclick="selectAnswer(${idx})">
+                    <span class="font-semibold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+            `).join('');
+            document.getElementById('qcm-validate').disabled = true;
+            document.getElementById('qcm-validate').classList.remove('hidden');
+            document.getElementById('qcm-next').classList.add('hidden');
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.getElementById('qcm-question'), {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (answered) return;
+            selectedAnswer = idx;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => opt.classList.toggle('selected', i === idx));
+            document.getElementById('qcm-validate').disabled = false;
+        }
+
+        function validateAnswer() {
+            if (answered || selectedAnswer === null) return;
+            answered = true;
+            clearInterval(timer);
+            const q = qcmQuestions[currentQuestion];
+            const isCorrect = selectedAnswer === q.correct;
+            if (isCorrect) score++;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => {
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === selectedAnswer && !isCorrect) opt.classList.add('incorrect');
+            });
+            const feedbackEl = document.getElementById('qcm-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = `mb-6 p-4 rounded-lg ${isCorrect ? 'bg-emerald-900/30 border border-emerald-500' : 'bg-red-900/30 border border-red-500'}`;
+            feedbackEl.innerHTML = `<p class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? 'Correct !' : 'Incorrect'}</p><p class="mt-2 text-gray-300">${q.explanation}</p>`;
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(feedbackEl, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+            document.getElementById('qcm-validate').classList.add('hidden');
+            document.getElementById('qcm-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; showQuestion(); }
+
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timer); if (!answered) validateAnswer(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-text').textContent = timeLeft;
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283 * (1 - timeLeft / 60);
+            if (timeLeft <= 10) { circle.classList.add('danger'); circle.classList.remove('warning'); }
+            else if (timeLeft <= 20) { circle.classList.add('warning'); circle.classList.remove('danger'); }
+            else { circle.classList.remove('warning', 'danger'); }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('qcm-controls').classList.add('hidden');
+            document.getElementById('qcm-question').innerHTML = '';
+            document.getElementById('qcm-options').innerHTML = '';
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            document.getElementById('qcm-results').classList.remove('hidden');
+            const percentage = Math.round((score / qcmQuestions.length) * 100);
+            let comment = '', color = '';
+            if (percentage >= 80) { comment = 'Excellent ! Maitrise parfaite.'; color = 'text-emerald-400'; }
+            else if (percentage >= 60) { comment = 'Bien ! Continuez.'; color = 'text-yellow-400'; }
+            else { comment = 'A revoir.'; color = 'text-red-400'; }
+            document.getElementById('qcm-score').innerHTML = `<span class="${color}">${score}/${qcmQuestions.length}</span> <span class="text-gray-400">(${percentage}%)</span><br><span class="text-lg">${comment}</span>`;
+            document.getElementById('qcm-details').innerHTML = `<p class="text-gray-400 mt-4">Repartition :</p><ul class="mt-2 space-y-1"><li class="text-emerald-400">Correctes : ${score}</li><li class="text-red-400">Incorrectes : ${qcmQuestions.length - score}</li></ul>`;
+        }
+
+        function restartQCM() {
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-start').classList.remove('hidden');
+            document.getElementById('qcm-progress').textContent = '1/10';
+            document.getElementById('qcm-bar').style.width = '10%';
+            document.getElementById('timer-text').textContent = '60';
+            document.getElementById('timer-circle').style.strokeDashoffset = 0;
+            document.getElementById('timer-circle').classList.remove('warning', 'danger');
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (3 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent-primary)' : 'var(--accent-alt)';
+                particle.style.animationDelay = Math.random() * 30 + 's';
+                particle.style.animationDuration = (24 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== KATEX =====
+        function initKaTeX() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+        }
+
+        // ===== SAVE DEFAULT CODES =====
+        function saveDefaultCodes() {
+            ['code1', 'code2', 'code3', 'code4'].forEach(id => { defaultCodes[id] = document.getElementById(id).value; });
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initPyodide();
+            saveDefaultCodes();
+            setTimeout(initKaTeX, 500);
+        });
+    </script>
+</body>
+</html>
